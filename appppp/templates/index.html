@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Downloader Pro - 3D Glass</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 25%, #24243e 50%, #1a1a2e 75%, #16213e 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 20s ease infinite;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating 3D Bubbles */
+        .bubble {
+            position: fixed;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(2px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: float 25s infinite ease-in-out;
+            z-index: 0;
+            box-shadow: 
+                inset 0 0 20px rgba(255, 255, 255, 0.1),
+                0 0 30px rgba(255, 255, 255, 0.05);
+        }
+
+        .bubble:nth-child(1) { width: 100px; height: 100px; left: 5%; top: 15%; animation-delay: 0s; }
+        .bubble:nth-child(2) { width: 150px; height: 150px; left: 85%; top: 55%; animation-delay: 3s; }
+        .bubble:nth-child(3) { width: 80px; height: 80px; left: 45%; top: 8%; animation-delay: 6s; }
+        .bubble:nth-child(4) { width: 120px; height: 120px; left: 25%; top: 75%; animation-delay: 9s; }
+        .bubble:nth-child(5) { width: 90px; height: 90px; left: 70%; top: 25%; animation-delay: 12s; }
+        .bubble:nth-child(6) { width: 60px; height: 60px; left: 15%; top: 60%; animation-delay: 15s; }
+        .bubble:nth-child(7) { width: 110px; height: 110px; left: 55%; top: 85%; animation-delay: 18s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+            25% { transform: translateY(-40px) rotate(90deg) scale(1.1); }
+            50% { transform: translateY(20px) rotate(180deg) scale(0.9); }
+            75% { transform: translateY(-20px) rotate(270deg) scale(1.05); }
+        }
+
+        /* Main 3D Glass Container */
+        .glass-container {
+            position: relative;
+            z-index: 10;
+            width: 92%;
+            max-width: 650px;
+            padding: 40px 35px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-top: 1px solid rgba(255, 255, 255, 0.4);
+            border-left: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.4),
+                inset 0 0 40px rgba(255, 255, 255, 0.05),
+                0 0 80px rgba(102, 126, 234, 0.1);
+            transform-style: preserve-3d;
+            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            overflow: hidden;
+        }
+
+        .glass-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent 30%,
+                rgba(255, 255, 255, 0.03) 50%,
+                transparent 70%
+            );
+            animation: glassShine 8s infinite;
+            pointer-events: none;
+        }
+
+        @keyframes glassShine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .glass-container:hover {
+            box-shadow: 
+                0 35px 70px rgba(0, 0, 0, 0.5),
+                inset 0 0 50px rgba(255, 255, 255, 0.08),
+                0 0 120px rgba(102, 126, 234, 0.2);
+        }
+
+        /* 3D Title */
+        .title {
+            text-align: center;
+            color: white;
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            text-shadow: 
+                0 2px 10px rgba(0,0,0,0.3),
+                0 0 40px rgba(102, 126, 234, 0.4),
+                0 0 80px rgba(102, 126, 234, 0.2);
+            transform: translateZ(60px);
+            letter-spacing: -1px;
+        }
+
+        .title i {
+            background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-right: 12px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1rem;
+            margin-bottom: 35px;
+            transform: translateZ(30px);
+            font-weight: 400;
+        }
+
+        /* Platform Selector - 3D Glass */
+        .platform-group {
+            margin-bottom: 25px;
+            transform-style: preserve-3d;
+        }
+
+        .section-label {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: block;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transform: translateZ(20px);
+        }
+
+        .platform-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .platform-btn {
+            padding: 15px 10px;
+            border: none;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            color: rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 1.6rem;
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+        }
+
+        .platform-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .platform-btn:hover::before {
+            left: 100%;
+        }
+
+        .platform-btn:hover, .platform-btn.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            transform: translateY(-5px) translateZ(20px);
+            box-shadow: 
+                0 15px 30px rgba(0, 0, 0, 0.3),
+                0 0 30px rgba(102, 126, 234, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .platform-btn.active {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.4), rgba(118, 75, 162, 0.4));
+            box-shadow: 
+                0 15px 30px rgba(102, 126, 234, 0.4),
+                0 0 40px rgba(102, 126, 234, 0.2);
+        }
+
+        /* URL Input - 3D Glass */
+        .input-group {
+            position: relative;
+            margin-bottom: 25px;
+            transform-style: preserve-3d;
+        }
+
+        .input-3d {
+            width: 100%;
+            padding: 18px 20px 18px 55px;
+            border: none;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.4s ease;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 
+                0 10px 25px rgba(0, 0, 0, 0.2),
+                inset 0 2px 5px rgba(255, 255, 255, 0.05);
+        }
+
+        .input-3d::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .input-3d:focus {
+            background: rgba(255, 255, 255, 0.18);
+            box-shadow: 
+                0 20px 40px rgba(0, 0, 0, 0.3),
+                inset 0 2px 10px rgba(255, 255, 255, 0.1),
+                0 0 30px rgba(102, 126, 234, 0.2);
+            transform: translateZ(25px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%) translateZ(40px);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .input-3d:focus + .input-icon {
+            color: #667eea;
+            transform: translateY(-50%) translateZ(40px) scale(1.2);
+        }
+
+        /* Quality Dropdown - 3D Glass */
+        .quality-group {
+            margin-bottom: 25px;
+            transform-style: preserve-3d;
+        }
+
+        .dropdown-wrapper {
+            position: relative;
+        }
+
+        .quality-dropdown {
+            width: 100%;
+            padding: 16px 50px 16px 20px;
+            border: none;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 
+                0 10px 25px rgba(0, 0, 0, 0.2),
+                inset 0 2px 5px rgba(255, 255, 255, 0.05);
+            appearance: none;
+            -webkit-appearance: none;
+            transition: all 0.4s ease;
+        }
+
+        .quality-dropdown:focus {
+            background: rgba(255, 255, 255, 0.18);
+            box-shadow: 
+                0 20px 40px rgba(0, 0, 0, 0.3),
+                inset 0 2px 10px rgba(255, 255, 255, 0.1),
+                0 0 30px rgba(102, 126, 234, 0.2);
+            transform: translateZ(25px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .quality-dropdown option {
+            background: #1a1a2e;
+            color: white;
+            padding: 12px;
+            font-size: 0.95rem;
+        }
+
+        .dropdown-arrow {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.6);
+            pointer-events: none;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .quality-dropdown:focus ~ .dropdown-arrow {
+            color: #667eea;
+            transform: translateY(-50%) rotate(180deg);
+        }
+
+        /* 3D Download Button */
+        .download-btn {
+            width: 100%;
+            padding: 20px;
+            border: none;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-size: 200% 200%;
+            color: white;
+            font-size: 1.15rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            transform-style: preserve-3d;
+            box-shadow: 
+                0 15px 35px rgba(102, 126, 234, 0.4),
+                0 0 40px rgba(102, 126, 234, 0.2),
+                inset 0 2px 5px rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.5px;
+        }
+
+        .download-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-5px) translateZ(30px);
+            box-shadow: 
+                0 25px 50px rgba(102, 126, 234, 0.5),
+                0 0 60px rgba(102, 126, 234, 0.3),
+                inset 0 2px 10px rgba(255, 255, 255, 0.3);
+            background-position: 100% 0;
+        }
+
+        .download-btn:hover::before {
+            left: 100%;
+        }
+
+        .download-btn:active {
+            transform: translateY(-2px) translateZ(15px);
+        }
+
+        .download-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Progress Section - 3D Glass */
+        .progress-container {
+            margin-top: 30px;
+            display: none;
+            transform-style: preserve-3d;
+            padding: 25px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .progress-container.active {
+            display: block;
+            animation: fadeInUp 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px) rotateX(10deg); }
+            to { opacity: 1; transform: translateY(0) rotateX(0deg); }
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .progress-title {
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .progress-title i {
+            color: #667eea;
+        }
+
+        .progress-percent {
+            color: #667eea;
+            font-size: 1.3rem;
+            font-weight: 700;
+            text-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .progress-bar-glass {
+            width: 100%;
+            height: 14px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(5px);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #667eea);
+            background-size: 300% 100%;
+            width: 0%;
+            transition: width 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: 
+                0 0 20px rgba(102, 126, 234, 0.6),
+                0 0 40px rgba(102, 126, 234, 0.3);
+            animation: gradientMove 3s linear infinite;
+            position: relative;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 300% 50%; }
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 0;
+            height: 100%;
+            width: 30px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+            filter: blur(8px);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-30px); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateX(30px); opacity: 0; }
+        }
+
+        .progress-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.85rem;
+        }
+
+        /* Result Card - 3D Glass */
+        .result-card {
+            margin-top: 25px;
+            padding: 25px;
+            border-radius: 24px;
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            display: none;
+            transform-style: preserve-3d;
+            animation: slideUp3D 0.7s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        @keyframes slideUp3D {
+            from { opacity: 0; transform: translateY(40px) rotateX(15deg) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) rotateX(0deg) scale(1); }
+        }
+
+        .result-card.active {
+            display: block;
+        }
+
+        .video-preview {
+            width: 100%;
+            border-radius: 18px;
+            margin-bottom: 20px;
+            box-shadow: 
+                0 15px 40px rgba(0, 0, 0, 0.4),
+                0 0 30px rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .video-info h3 {
+            color: white;
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .video-info p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        .download-links {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .dl-btn-small {
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .dl-btn-small:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Error Card */
+        .error-card {
+            margin-top: 25px;
+            padding: 25px;
+            border-radius: 24px;
+            background: rgba(239, 68, 68, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            display: none;
+            animation: shake 0.5s ease;
+        }
+
+        .error-card.active {
+            display: block;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .error-card i {
+            font-size: 2.5rem;
+            color: #ef4444;
+            margin-bottom: 12px;
+        }
+
+        .error-card h3 {
+            color: white;
+            margin-bottom: 8px;
+        }
+
+        .error-card p {
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 15px;
+        }
+
+        /* Success Card */
+        .success-card {
+            margin-top: 25px;
+            padding: 30px;
+            border-radius: 24px;
+            background: rgba(16, 185, 129, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            display: none;
+            text-align: center;
+            animation: popIn 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.8) rotateX(20deg); }
+            to { opacity: 1; transform: scale(1) rotateX(0deg); }
+        }
+
+        .success-card.active {
+            display: block;
+        }
+
+        .success-card i {
+            font-size: 3.5rem;
+            color: #10b981;
+            margin-bottom: 15px;
+            text-shadow: 0 0 30px rgba(16, 185, 129, 0.5);
+        }
+
+        .success-card h3 {
+            color: white;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .success-card p {
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 20px;
+        }
+
+        /* Loading Spinner */
+        .spinner-container {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .spinner-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .spinner-3d {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin3d 1s linear infinite;
+            margin: 0 auto 20px;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+        }
+
+        @keyframes spin3d {
+            to { transform: rotate(360deg); }
+        }
+
+        .spinner-text {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1rem;
+        }
+
+        /* History Section */
+        .history-section {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 24px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .history-title {
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .history-title i {
+            color: #667eea;
+        }
+
+        .download-list {
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .download-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .download-list::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+        }
+
+        .download-list::-webkit-scrollbar-thumb {
+            background: rgba(102, 126, 234, 0.5);
+            border-radius: 3px;
+        }
+
+        .download-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            margin-bottom: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .download-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .download-item-info strong {
+            color: white;
+            font-size: 0.9rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .download-item-info span {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.8rem;
+        }
+
+        .download-item i {
+            color: #667eea;
+            font-size: 1.3rem;
+        }
+
+        .empty-history {
+            color: rgba(255, 255, 255, 0.4);
+            text-align: center;
+            padding: 20px;
+            font-style: italic;
+        }
+
+        /* Footer */
+        .footer-text {
+            text-align: center;
+            margin-top: 25px;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.8rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .glass-container {
+                padding: 30px 20px;
+                width: 95%;
+            }
+            .title { font-size: 2rem; }
+            .platform-grid { grid-template-columns: repeat(2, 1fr); }
+            .download-links { grid-template-columns: 1fr; }
+            .progress-stats { flex-direction: column; gap: 5px; }
+        }
+
+        /* Particle effect on click */
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            border-radius: 50%;
+            animation: particleFloat 1s ease-out forwards;
+            z-index: 1000;
+        }
+
+        @keyframes particleFloat {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating 3D Bubbles -->
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+
+    <!-- Main Glass Container -->
+    <div class="glass-container" id="mainContainer">
+
+        <h1 class="title"><i class="fas fa-cloud-download-alt"></i>Video Downloader</h1>
+        <p class="subtitle">Download videos in stunning HD quality</p>
+
+        <!-- Platform Selector -->
+        <div class="platform-group">
+            <label class="section-label"><i class="fas fa-globe"></i> Select Platform</label>
+            <div class="platform-grid">
+                <button class="platform-btn active" data-platform="youtube" title="YouTube">
+                    <i class="fab fa-youtube"></i>
+                </button>
+                <button class="platform-btn" data-platform="facebook" title="Facebook">
+                    <i class="fab fa-facebook"></i>
+                </button>
+                <button class="platform-btn" data-platform="instagram" title="Instagram">
+                    <i class="fab fa-instagram"></i>
+                </button>
+                <button class="platform-btn" data-platform="tiktok" title="TikTok">
+                    <i class="fab fa-tiktok"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- URL Input -->
+        <div class="input-group">
+            <i class="fas fa-link input-icon"></i>
+            <input type="url" class="input-3d" id="videoUrl" placeholder="Paste video URL here...">
+        </div>
+
+        <!-- Quality Dropdown -->
+        <div class="quality-group">
+            <label class="section-label"><i class="fas fa-sliders-h"></i> Video Quality</label>
+            <div class="dropdown-wrapper">
+                <select class="quality-dropdown" id="qualitySelect">
+                    <option value="best">Best Quality (Auto) - Recommended</option>
+                    <option value="4k">4K Ultra HD (2160p)</option>
+                    <option value="1080p">Full HD (1080p)</option>
+                    <option value="720p">HD (720p)</option>
+                    <option value="480p">SD (480p)</option>
+                    <option value="360p">Low (360p)</option>
+                    <option value="240p">Very Low (240p)</option>
+                    <option value="144p">Minimum (144p)</option>
+                    <option value="audio">Audio Only (MP3)</option>
+                </select>
+                <i class="fas fa-chevron-down dropdown-arrow"></i>
+            </div>
+        </div>
+
+        <!-- Download Button -->
+        <button class="download-btn" id="downloadBtn" onclick="startDownload()">
+            <i class="fas fa-download"></i> Download Video
+        </button>
+
+        <!-- Loading Spinner -->
+        <div class="spinner-container" id="spinnerContainer">
+            <div class="spinner-3d"></div>
+            <p class="spinner-text">Fetching video information...</p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-header">
+                <span class="progress-title"><i class="fas fa-cloud-download-alt"></i> Downloading</span>
+                <span class="progress-percent" id="progressPercent">0%</span>
+            </div>
+            <div class="progress-bar-glass">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-stats">
+                <span id="progressSpeed">0 KB/s</span>
+                <span id="progressETA">ETA: --</span>
+                <span id="progressSize">0 MB / 0 MB</span>
+            </div>
+        </div>
+
+        <!-- Result Card -->
+        <div class="result-card" id="resultCard">
+            <img src="" class="video-preview" id="videoThumbnail" alt="Video Thumbnail">
+            <div class="video-info">
+                <h3 id="videoTitle">Video Title</h3>
+                <p id="videoDetails">Quality: 1080p | Duration: 5:30</p>
+            </div>
+            <div class="download-links">
+                <button class="dl-btn-small" onclick="downloadFile('video')">
+                    <i class="fas fa-file-video"></i> Download Video
+                </button>
+                <button class="dl-btn-small" onclick="downloadFile('audio')">
+                    <i class="fas fa-file-audio"></i> Download Audio
+                </button>
+            </div>
+        </div>
+
+        <!-- Error Card -->
+        <div class="error-card" id="errorCard">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h3>Oops! Something went wrong</h3>
+            <p id="errorText">Error message here</p>
+            <button class="download-btn" onclick="resetForm()" style="margin-top: 10px;">
+                <i class="fas fa-redo"></i> Try Again
+            </button>
+        </div>
+
+        <!-- Success Card -->
+        <div class="success-card" id="successCard">
+            <i class="fas fa-check-circle"></i>
+            <h3>Download Complete!</h3>
+            <p id="successText">Your video has been saved successfully</p>
+            <div class="download-links" style="margin-top: 15px;">
+                <button class="dl-btn-small" onclick="openFolder()">
+                    <i class="fas fa-folder-open"></i> Open Folder
+                </button>
+                <button class="dl-btn-small" onclick="resetForm()">
+                    <i class="fas fa-plus"></i> Download Another
+                </button>
+            </div>
+        </div>
+
+        <!-- History Section -->
+        <div class="history-section">
+            <div class="history-title">
+                <i class="fas fa-history"></i> Recent Downloads
+            </div>
+            <div class="download-list" id="downloadList">
+                <div class="empty-history">No downloads yet</div>
+            </div>
+        </div>
+
+        <p class="footer-text">
+            <i class="fas fa-info-circle"></i> Personal Use Only • Close Chrome/Edge before YouTube downloads
+        </p>
+    </div>
+
+    <script>
+        let currentUrl = '';
+        let currentFormatId = 'best';
+        let downloadId = '';
+        let progressInterval = null;
+        let selectedPlatform = 'youtube';
+
+        // Platform Selection
+        document.querySelectorAll('.platform-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.platform-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                selectedPlatform = this.dataset.platform;
+
+                // Update placeholder based on platform
+                const placeholders = {
+                    youtube: 'Paste YouTube video URL here...',
+                    facebook: 'Paste Facebook video URL here...',
+                    instagram: 'Paste Instagram video URL here...',
+                    tiktok: 'Paste TikTok video URL here...'
+                };
+                document.getElementById('videoUrl').placeholder = placeholders[selectedPlatform];
+            });
+        });
+
+        // 3D Tilt Effect on Mouse Move
+        const container = document.getElementById('mainContainer');
+        let isHovering = false;
+
+        document.addEventListener('mousemove', (e) => {
+            const rect = container.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+
+            const x = (e.clientX - centerX) / (rect.width / 2);
+            const y = (e.clientY - centerY) / (rect.height / 2);
+
+            const rotateX = y * -8;
+            const rotateY = x * 8;
+
+            container.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+        });
+
+        document.addEventListener('mouseleave', () => {
+            container.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
+        });
+
+        // Particle effect on button click
+        function createParticles(x, y) {
+            for (let i = 0; i < 8; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                const size = Math.random() * 8 + 4;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                particle.style.background = `hsl(${Math.random() * 60 + 240}, 70%, 60%)`;
+                particle.style.setProperty('--tx', (Math.random() - 0.5) * 100 + 'px');
+                particle.style.setProperty('--ty', (Math.random() - 0.5) * 100 + 'px');
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 1000);
+            }
+        }
+
+        // Show/Hide sections
+        function hideAll() {
+            document.getElementById('spinnerContainer').classList.remove('active');
+            document.getElementById('progressContainer').classList.remove('active');
+            document.getElementById('resultCard').classList.remove('active');
+            document.getElementById('errorCard').classList.remove('active');
+            document.getElementById('successCard').classList.remove('active');
+        }
+
+        // Fetch Video Info
+        async function startDownload() {
+            const url = document.getElementById('videoUrl').value.trim();
+            const quality = document.getElementById('qualitySelect').value;
+            const btn = document.getElementById('downloadBtn');
+
+            if (!url) {
+                showError('Please enter a video URL!');
+                return;
+            }
+
+            currentUrl = url;
+            currentFormatId = quality;
+
+            // Create particles
+            const rect = btn.getBoundingClientRect();
+            createParticles(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+            // Show loading
+            hideAll();
+            btn.innerHTML = '<span style="display:inline-block;width:20px;height:20px;border:3px solid rgba(255,255,255,0.3);border-top-color:white;border-radius:50%;animation:spin 1s linear infinite;margin-right:10px;vertical-align:middle;"></span> Processing...';
+            btn.disabled = true;
+            document.getElementById('spinnerContainer').classList.add('active');
+
+            try {
+                const res = await fetch('/api/info', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({url, platform: selectedPlatform})
+                });
+                const data = await res.json();
+
+                if (!data.success) throw new Error(data.error);
+
+                // Show result card with info
+                hideAll();
+                document.getElementById('videoThumbnail').src = data.thumbnail || 'https://via.placeholder.com/600x340/302b63/ffffff?text=No+Thumbnail';
+                document.getElementById('videoTitle').textContent = data.title || 'Unknown Title';
+                document.getElementById('videoDetails').textContent = 
+                    `Quality: ${quality.toUpperCase()} | Duration: ${data.duration || 'Unknown'} | Channel: ${data.uploader || 'Unknown'}`;
+                document.getElementById('resultCard').classList.add('active');
+
+                // Start actual download
+                await downloadVideo();
+
+            } catch (err) {
+                hideAll();
+                showError(err.message);
+                btn.innerHTML = '<i class="fas fa-download"></i> Download Video';
+                btn.disabled = false;
+            }
+        }
+
+        async function downloadVideo() {
+            const btn = document.getElementById('downloadBtn');
+
+            try {
+                const res = await fetch('/api/download', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        url: currentUrl, 
+                        format_id: currentFormatId,
+                        platform: selectedPlatform
+                    })
+                });
+                const data = await res.json();
+
+                if (!data.success) throw new Error(data.error);
+
+                downloadId = data.download_id;
+
+                // Show progress
+                hideAll();
+                document.getElementById('progressContainer').classList.add('active');
+
+                progressInterval = setInterval(checkProgress, 800);
+            } catch (err) {
+                hideAll();
+                showError(err.message);
+                btn.innerHTML = '<i class="fas fa-download"></i> Download Video';
+                btn.disabled = false;
+            }
+        }
+
+        async function checkProgress() {
+            try {
+                const res = await fetch(`/api/progress/${downloadId}`);
+                const data = await res.json();
+
+                if (data.status === 'complete') {
+                    clearInterval(progressInterval);
+                    hideAll();
+                    document.getElementById('successText').textContent = 
+                        `Saved: ${data.filename || 'Video downloaded successfully'}`;
+                    document.getElementById('successCard').classList.add('active');
+
+                    const btn = document.getElementById('downloadBtn');
+                    btn.innerHTML = '<i class="fas fa-check"></i> Complete!';
+                    btn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+
+                    setTimeout(() => {
+                        btn.innerHTML = '<i class="fas fa-download"></i> Download Video';
+                        btn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%)';
+                        btn.disabled = false;
+                    }, 3000);
+
+                    loadDownloads();
+                } else if (data.status === 'error') {
+                    clearInterval(progressInterval);
+                    throw new Error(data.error);
+                } else {
+                    const percent = data.percent || '0%';
+                    document.getElementById('progressFill').style.width = percent;
+                    document.getElementById('progressPercent').textContent = percent;
+                    document.getElementById('progressSpeed').textContent = data.speed || '0 KB/s';
+                    document.getElementById('progressETA').textContent = `ETA: ${data.eta || '--'}`;
+                    document.getElementById('progressSize').textContent = data.size || '0 MB / 0 MB';
+                }
+            } catch (err) {
+                clearInterval(progressInterval);
+                hideAll();
+                showError(err.message);
+                const btn = document.getElementById('downloadBtn');
+                btn.innerHTML = '<i class="fas fa-download"></i> Download Video';
+                btn.disabled = false;
+            }
+        }
+
+        function showError(message) {
+            document.getElementById('errorText').textContent = message;
+            document.getElementById('errorCard').classList.add('active');
+        }
+
+        function resetForm() {
+            document.getElementById('videoUrl').value = '';
+            hideAll();
+            const btn = document.getElementById('downloadBtn');
+            btn.innerHTML = '<i class="fas fa-download"></i> Download Video';
+            btn.disabled = false;
+            btn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%)';
+        }
+
+        function openFolder() {
+            fetch('/api/open-folder');
+        }
+
+        function downloadFile(type) {
+            alert(`Downloading ${type}...`);
+        }
+
+        async function loadDownloads() {
+            try {
+                const res = await fetch('/api/downloads');
+                const files = await res.json();
+
+                const list = document.getElementById('downloadList');
+                if (files.length === 0) {
+                    list.innerHTML = '<div class="empty-history">No downloads yet</div>';
+                } else {
+                    list.innerHTML = files.map(f => `
+                        <div class="download-item">
+                            <div class="download-item-info">
+                                <strong>${f.name}</strong>
+                                <span>${f.size} • ${f.date}</span>
+                            </div>
+                            <i class="fas fa-file-video"></i>
+                        </div>
+                    `).join('');
+                }
+            } catch (e) { 
+                console.error(e); 
+            }
+        }
+
+        // Enter key support
+        document.getElementById('videoUrl').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') startDownload();
+        });
+
+        // Load downloads on page load
+        loadDownloads();
+    </script>
+</body>
+</html>

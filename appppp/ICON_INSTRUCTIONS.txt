@@ -1,0 +1,21 @@
+ICON CREATION INSTRUCTIONS:
+===========================
+
+For a professional EXE file, you need an icon file (.ico for Windows).
+
+Option 1: Use an online converter
+- Go to https://convertico.com or https://icoconvert.com
+- Upload any PNG/JPG image (recommended: 256x256 or 512x512)
+- Download as .ico file
+- Rename to "icon.ico" and place in this folder
+- Run build_exe.bat again
+
+Option 2: Use Python to create a simple icon
+```python
+from PIL import Image
+img = Image.new('RGBA', (256, 256), (102, 126, 234, 255))
+img.save('icon.ico')
+```
+
+Option 3: Skip icon (EXE will use default Windows icon)
+- Just remove --icon=icon.ico from build_exe.bat
